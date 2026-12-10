@@ -9,6 +9,8 @@ const MagicLinkAuth = (() => {
     'https://rendezvous-proxy-tranquility.netlify.app/.netlify/functions/change-password';
   const VERIFY_SESSION_URL =
     'https://rendezvous-proxy-tranquility.netlify.app/.netlify/functions/verify-session';
+  const REQUEST_MAGIC_LINK_URL =
+    'https://rendezvous-proxy-tranquility.netlify.app/.netlify/functions/request-magic-link';
   const PASSWORD_REGEX = /^(?=.*[a-zA-Z])(?=.*[0-9]).{8,}$/;
   const SESSION_VERIFY_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -256,20 +258,26 @@ const MagicLinkAuth = (() => {
       if (response.ok && data && data.success === true && data.token) {
         const decoded = _decodeToken(data.token);
         if (!decoded || !decoded.email) {
-          showNotification('Lien invalide ou expiré.');
+          showNotification('Ce lien a expiré, a déjà servi ou n\'est pas valable. Demande un nouveau lien avec MOT DE PASSE OUBLIÉ (code RDV-103).');
           return;
         }
-        const session = writeSession(data.token, decoded.email);
+        const session = writeSession(data.token, decoded.email, data.mustChangePassword);
         _updateHeader(session);
+        if (data.mustChangePassword === true) {
+          _pendingForcePasswordSession = session;
+          _showForcePasswordDrawer();
+          _startSessionVerification();
+          return;
+        }
         showNotification('Connecté.');
         _startSessionVerification();
         return;
       }
 
-      showNotification('Lien invalide ou expiré.');
+      showNotification('Ce lien a expiré, a déjà servi ou n\'est pas valable. Demande un nouveau lien avec MOT DE PASSE OUBLIÉ (code RDV-103).');
     } catch {
       _cleanTokenFromUrl();
-      showNotification('Lien invalide ou expiré.');
+      showNotification('Impossible de joindre le serveur. Vérifie ta connexion et réessaie (code RDV-102).');
     }
   }
 
@@ -281,6 +289,55 @@ const MagicLinkAuth = (() => {
     const email = (emailEl.value || '').trim();
     const password = (passwordEl.value || '').trim();
     btn.disabled = !(EMAIL_REGEX.test(email) && password.length > 0);
+  }
+
+  function _updateForgotSubmitBtn() {
+    const btn = document.getElementById('forgot-submit');
+    const emailEl = document.getElementById('forgot-email');
+    if (!btn || !emailEl) return;
+    const email = (emailEl.value || '').trim();
+    btn.disabled = !EMAIL_REGEX.test(email);
+  }
+
+  function _showConnectView(view) {
+    const login = document.getElementById('magic-form-wrap');
+    const forgot = document.getElementById('forgot-form-wrap');
+    const confirmation = document.getElementById('magic-confirmation');
+    if (login) {
+      if (view === 'login') login.removeAttribute('hidden');
+      else login.setAttribute('hidden', '');
+    }
+    if (forgot) {
+      if (view === 'forgot') forgot.removeAttribute('hidden');
+      else forgot.setAttribute('hidden', '');
+    }
+    if (confirmation) {
+      if (view === 'confirmation') confirmation.removeAttribute('hidden');
+      else confirmation.setAttribute('hidden', '');
+    }
+
+    const magicError = document.getElementById('magic-error');
+    if (magicError) magicError.remove();
+    const forgotError = document.getElementById('forgot-error');
+    if (forgotError) forgotError.remove();
+
+    if (typeof GlassDrawer !== 'undefined') {
+      GlassDrawer.refit('connect-drawer');
+    }
+
+    if (view === 'forgot') {
+      const forgotEmail = document.getElementById('forgot-email');
+      const magicEmail = document.getElementById('magic-email');
+      if (forgotEmail && !(forgotEmail.value || '').trim() && magicEmail) {
+        const candidate = (magicEmail.value || '').trim();
+        if (EMAIL_REGEX.test(candidate)) forgotEmail.value = candidate;
+      }
+      _updateForgotSubmitBtn();
+      if (forgotEmail) forgotEmail.focus();
+    } else if (view === 'login') {
+      const magicEmail = document.getElementById('magic-email');
+      if (magicEmail) magicEmail.focus();
+    }
   }
 
   function _resetForm() {
@@ -300,6 +357,18 @@ const MagicLinkAuth = (() => {
       btn.disabled = true;
       btn.textContent = 'Se connecter';
     }
+
+    const forgotEmail = document.getElementById('forgot-email');
+    const forgotError = document.getElementById('forgot-error');
+    const forgotBtn = document.getElementById('forgot-submit');
+    const forgotWrap = document.getElementById('forgot-form-wrap');
+    if (forgotEmail) forgotEmail.value = '';
+    if (forgotError) forgotError.remove();
+    if (forgotBtn) {
+      forgotBtn.disabled = true;
+      forgotBtn.textContent = 'RECEVOIR LE LIEN';
+    }
+    if (forgotWrap) forgotWrap.setAttribute('hidden', '');
   }
 
   function _showForcePasswordDrawer() {
@@ -461,6 +530,67 @@ const MagicLinkAuth = (() => {
     }
   }
 
+  async function _submitForgot() {
+    const btn = document.getElementById('forgot-submit');
+    if (btn && btn.disabled) return;
+
+    const originalText = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'ENVOI...';
+    }
+
+    const previousError = document.getElementById('forgot-error');
+    if (previousError) previousError.remove();
+
+    function showForgotError(message) {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+      let errorEl = document.getElementById('forgot-error');
+      if (!errorEl) {
+        errorEl = document.createElement('p');
+        errorEl.id = 'forgot-error';
+        errorEl.style.color = 'var(--danger)';
+        if (btn && btn.parentNode) btn.parentNode.insertBefore(errorEl, btn);
+      }
+      errorEl.textContent = message;
+      GlassDrawer.refit('connect-drawer');
+    }
+
+    const email = (document.getElementById('forgot-email')?.value || '').trim();
+
+    try {
+      const response = await fetch(REQUEST_MAGIC_LINK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (_) {}
+
+      if (response.ok && data && data.success === true) {
+        if (btn) btn.textContent = 'RECEVOIR LE LIEN';
+        _updateForgotSubmitBtn();
+        _showConnectView('confirmation');
+        return;
+      }
+
+      if (response.status === 429) {
+        showForgotError('Trop de demandes de lien. Réessaie dans quelques minutes (code RDV-406).');
+        return;
+      }
+
+      showForgotError('Erreur inattendue, réessaie (code RDV-901).');
+    } catch (_) {
+      showForgotError('Impossible de joindre le serveur. Vérifie ta connexion et réessaie (code RDV-102).');
+    }
+  }
+
   async function _submitMagicLink() {
     const btn = document.getElementById('magic-submit');
     if (btn && btn.disabled) return;
@@ -585,6 +715,37 @@ const MagicLinkAuth = (() => {
     if (emailEl) emailEl.addEventListener('input', _updateSubmitBtn);
     if (passwordEl) passwordEl.addEventListener('input', _updateSubmitBtn);
     if (submitBtn) submitBtn.addEventListener('click', _submitMagicLink);
+
+    const forgotEmailEl = document.getElementById('forgot-email');
+    const forgotSubmitBtn = document.getElementById('forgot-submit');
+    const forgotOpenBtn = document.getElementById('forgot-open');
+    const forgotBackBtn = document.getElementById('forgot-back');
+    const confirmationBackBtn = document.getElementById('confirmation-back');
+    if (forgotEmailEl) {
+      forgotEmailEl.addEventListener('input', _updateForgotSubmitBtn);
+      forgotEmailEl.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter') return;
+        const submit = document.getElementById('forgot-submit');
+        if (!submit || submit.disabled) return;
+        _submitForgot();
+      });
+    }
+    if (forgotSubmitBtn) forgotSubmitBtn.addEventListener('click', _submitForgot);
+    if (forgotOpenBtn) {
+      forgotOpenBtn.addEventListener('click', function() {
+        _showConnectView('forgot');
+      });
+    }
+    if (forgotBackBtn) {
+      forgotBackBtn.addEventListener('click', function() {
+        _showConnectView('login');
+      });
+    }
+    if (confirmationBackBtn) {
+      confirmationBackBtn.addEventListener('click', function() {
+        _showConnectView('login');
+      });
+    }
 
     const newPasswordEl = document.getElementById('new-password');
     const newPasswordConfirmEl = document.getElementById('new-password-confirm');
