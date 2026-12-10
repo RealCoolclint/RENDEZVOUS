@@ -2094,7 +2094,8 @@ body:not(.glass-drawer-open) .app-container {
 
 .admin-secret-form { display: contents; }
 
-.admin-auth-screen .admin-auth-text-btn {
+.admin-auth-screen .admin-auth-text-btn,
+.connect-drawer-body .admin-auth-text-btn {
   align-self: center;
   margin: 0;
   padding: 0;
@@ -2109,14 +2110,23 @@ body:not(.glass-drawer-open) .app-container {
 }
 
 .admin-auth-screen .admin-auth-text-btn:hover,
-.admin-auth-screen .admin-auth-text-btn:focus-visible {
+.admin-auth-screen .admin-auth-text-btn:focus-visible,
+.connect-drawer-body .admin-auth-text-btn:hover,
+.connect-drawer-body .admin-auth-text-btn:focus-visible {
   color: var(--text-primary);
   background: none;
 }
 
-.admin-auth-screen .admin-auth-text-btn:focus-visible {
+.admin-auth-screen .admin-auth-text-btn:focus-visible,
+.connect-drawer-body .admin-auth-text-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.connect-drawer-body .connect-text-actions {
+  display: flex;
+  justify-content: center;
+  margin: 0;
 }
 
 .admin-auth-screen .admin-auth-or {
