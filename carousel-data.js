@@ -147,6 +147,24 @@ window.TranquilityFleet = Object.freeze([
     platformNote: 'S’ouvre dans le navigateur, depuis n’importe quel poste.'
   }),
   Object.freeze({
+    id: 'capcom',
+    name: 'CAPCOM',
+    status: 'orbite',
+    type: 'App Mac',
+    hook: 'Le réseau d’ordre des régies pros, avec un Mac et nos téléphones.',
+    body: 'Dans les régies professionnelles, un réseau d’ordre coûte des milliers d’euros. CAPCOM le recompose avec un ordinateur et les téléphones de chacun, sans rien sacrifier au sérieux du direct : chaque consigne arrive à la bonne oreille, par canal ou à une seule personne, et le plateau rejoint le réseau en scannant un QR code. La preuve qu’avec de belles idées, on va très loin.',
+    forWho: 'Cellule Vidéo · Rédaction vidéo',
+    motto: 'Alta et clara',
+    translation: 'Fort et clair.',
+    mission: 'Réseau d’ordre de la régie vers le plateau, pendant les tournages.',
+    video: 'assets/patch-capcom.mp4',
+    poster: 'assets/patch-capcom.png',
+    platform: 'desktop',
+    url: null,
+    detail: 'La régie parle au plateau par canaux ou à une seule personne ; les téléphones écoutent après un simple scan de QR code.',
+    platformNote: 'Application de bureau pour la régie ; le plateau écoute sur son téléphone, sans rien installer.'
+  }),
+  Object.freeze({
     id: 'readback',
     name: 'READBACK',
     status: 'preparation',
