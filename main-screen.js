@@ -37,6 +37,7 @@
   const PATCH_EDGES = {
     ark: 99,
     backupflow: 101,
+    capcom: 94,
     codex: 97,
     covenant: 78,
     manifest: 93,

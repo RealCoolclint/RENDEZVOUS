@@ -887,7 +887,8 @@ const R6 = (() => {
     "ark":         ["COLUMBIA", "GUMDROP"],
     "rover":       ["COLUMBIA", "GUMDROP", "YANKEE CLIPPER"],
     "covenant":    ["COLUMBIA", "GUMDROP", "CHARLIE BROWN", "ODYSSEY", "CASPER", "KITTY HAWK"],
-    "codex":       ["GUMDROP", "COLUMBIA"]
+    "codex":       ["GUMDROP", "COLUMBIA"],
+    "capcom":      ["COLUMBIA", "GUMDROP"]
   };
 
   const REQUEST_AFFECTATION_URL =
