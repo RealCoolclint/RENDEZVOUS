@@ -91,6 +91,20 @@ const MagicLinkAuth = (() => {
 
       if (data && data.valid === false) {
         logout(true);
+      } else if (data && data.valid === true && data.mustChangePassword === true) {
+        const forceOpen = typeof GlassDrawer !== 'undefined' && GlassDrawer.isOpen('force-password-drawer');
+        if (!forceOpen) {
+          const current = readSession();
+          if (current) {
+            current.mustChangePassword = true;
+            sessionStorage.setItem(LS_KEY, JSON.stringify(current));
+            _pendingForcePasswordSession = current;
+            if (typeof GlassDrawer !== 'undefined' && GlassDrawer.isOpen('connect-drawer')) {
+              hide();
+            }
+            _showForcePasswordDrawer();
+          }
+        }
       }
     } catch (err) {
       console.log('Verify-session — erreur réseau', err);
@@ -337,6 +351,9 @@ const MagicLinkAuth = (() => {
     } else if (view === 'login') {
       const magicEmail = document.getElementById('magic-email');
       if (magicEmail) magicEmail.focus();
+    } else if (view === 'confirmation') {
+      const confirmationBack = document.getElementById('confirmation-back');
+      if (confirmationBack) confirmationBack.focus();
     }
   }
 
@@ -355,7 +372,7 @@ const MagicLinkAuth = (() => {
     if (errorEl) errorEl.remove();
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'Se connecter';
+      btn.textContent = 'SE CONNECTER';
     }
 
     const forgotEmail = document.getElementById('forgot-email');
@@ -850,7 +867,7 @@ document.addEventListener('DOMContentLoaded', function() {
         MagicLinkAuth.show(document.getElementById('connect-trigger'));
       }
     } else if (GlassDrawer.isOpen('connect-drawer')) {
-      GlassDrawer.close('connect-drawer');
+      MagicLinkAuth.hide();
     }
   });
 
@@ -1026,7 +1043,11 @@ const R6 = (() => {
         markRequested(appId);
         return { ok: true, error: null };
       }
-      return { ok: false, error: (data && data.error) ? data.error : 'Erreur réseau, réessaie.' };
+      let message = (data && data.error) ? data.error : 'Erreur réseau, réessaie.';
+      if (data && data.code) {
+        message += ' (code ' + data.code + ').';
+      }
+      return { ok: false, error: message };
     } catch (_) {
       return { ok: false, error: 'Erreur réseau, réessaie.' };
     }

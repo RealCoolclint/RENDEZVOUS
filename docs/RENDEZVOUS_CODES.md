@@ -41,6 +41,7 @@ Chaque code s'affiche en français simple, suivi de sa mention « (code RDV-NNN)
 | RDV-413 | Ce profil n'est plus dans la liste : il a peut-être été supprimé depuis un autre onglet. Recharge la page. | Fiche profil : le profil n'existe plus, par exemple une demande supprimée depuis un autre onglet ou un autre appareil. | Recharger la page. |
 | RDV-414 | Ce profil a changé d'état depuis l'ouverture de la fiche (il est maintenant : en attente / actif / archivé). Recharge la page. | Fiche profil : entre l'ouverture de la fiche et l'enregistrement, le profil a changé d'état depuis un autre onglet ou un autre appareil, et l'action choisie n'est plus possible. Rien n'a été modifié. | Recharger la page, rouvrir la fiche et choisir une action proposée. |
 | RDV-415 | Cette affectation est inconnue du serveur : les listes de l'écran et du serveur ne correspondent plus. | Fiche profil : la liste des affectations existe en deux exemplaires, dans l'écran (admin.js) et dans le serveur (admin-update-profile.js, dépôt rendezvous-proxy), et elles ne correspondent plus. Rien n'a été modifié. | Aligner les deux listes (mêmes noms d'affectation), puis republier. |
+| RDV-416 | Choisis d'abord ton nouveau mot de passe, puis refais ta demande. | Site public : une demande d'application a été faite alors que le profil doit encore choisir un nouveau mot de passe (après un lien MOT DE PASSE OUBLIÉ ou une première connexion). Rien n'est envoyé à l'admin. | Choisir un nouveau mot de passe dans l'écran prévu, puis refaire la demande. |
 
 ## 5xx — Fichiers et données
 
