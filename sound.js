@@ -1,6 +1,6 @@
 (function() {
   var STORAGE_KEY = 'ts_rdv_son';
-  var MUSIC_LEVEL = 0.035;
+  var MUSIC_LEVEL = 0.111;
   var UI_LEVEL = 0.5;
   var FADE_IN = 3;
   var FADE_OUT = 0.8;
@@ -51,7 +51,7 @@
       var ui = audioCtx.createGain();
       ui.gain.value = UI_LEVEL;
       ui.connect(audioCtx.destination);
-      var el = new Audio('assets/ambiance_RENDEZVOUS_loop.mp3');
+      var el = new Audio('assets/ambiance_RENDEZVOUS_loop_v2.mp3');
       el.loop = true;
       el.preload = 'auto';
       audioCtx.createMediaElementSource(el).connect(music);
