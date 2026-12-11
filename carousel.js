@@ -271,9 +271,12 @@
     goTo(baseIndex() - 1);
   }
 
+  function sfx(name) { if (window.RdvSound && typeof window.RdvSound.play === 'function') window.RdvSound.play(name); }
+
   function open() {
     if (isOpen) return;
     isOpen = true;
+    sfx('ouvrir');
     const token = ++panelToken;
 
     lastFocused = document.activeElement;
@@ -295,6 +298,7 @@
   function closePanel(callback, restoreFocus) {
     if (!isOpen) return;
     isOpen = false;
+    sfx('fermer');
     const token = ++panelToken;
     const focusTarget = lastFocused;
     pauseVideo();

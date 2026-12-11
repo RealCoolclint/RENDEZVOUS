@@ -738,6 +738,37 @@ body:not(.glass-drawer-open) .app-container {
   -webkit-app-region: no-drag;
 }
 
+/* R8 lot 5 — bouton SON */
+.sound-toggle {
+  font-family: 'Lato', sans-serif;
+  font-weight: 900;
+  font-size: 0.75em;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  min-height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: color var(--transition);
+}
+
+.sound-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.sound-toggle:hover,
+.sound-toggle[aria-pressed="true"]:hover {
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.sound-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .top-bar-profile {
   align-items: center;
   margin-right: 12px;

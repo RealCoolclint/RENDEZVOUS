@@ -569,6 +569,7 @@
     applyDetailsToggleState(button);
     button.addEventListener('click', function() {
       setDetailsOpen(!detailsOpen);
+      sfx(detailsOpen ? 'ouvrir' : 'fermer');
     });
     return button;
   }
@@ -579,6 +580,7 @@
     const target = e.target;
     if (target !== document.body && !(screen && screen.contains(target))) return;
     setDetailsOpen(false);
+    sfx('fermer');
     const button = detailsToggle();
     if (button) button.focus();
   }
@@ -695,6 +697,9 @@
         cta.target = '_blank';
         cta.rel = 'noopener noreferrer';
         cta.textContent = 'Ouvrir ' + name;
+        cta.addEventListener('click', function() {
+          sfx('lancer');
+        });
       }
     } else if (item.state === 'open' && app.platform === 'desktop') {
       cta = document.createElement('button');
@@ -896,6 +901,8 @@
     });
   }
 
+  function sfx(name) { if (window.RdvSound && typeof window.RdvSound.play === 'function') window.RdvSound.play(name); }
+
   function applySelection(instant) {
     const index = indexOfSelected();
     tiles.forEach(function(tile, i) {
@@ -921,6 +928,7 @@
     showOnStage(itemsById[id]);
     if (changed) {
       document.dispatchEvent(new CustomEvent('main:select', { detail: { id: id } }));
+      if (!opts.silent) sfx('tic');
     }
   }
 
@@ -982,7 +990,7 @@
     }
 
     const keep = tiles.some(function(tile) { return tile.dataset.appId === selectedId; });
-    select(keep ? selectedId : tiles[0].dataset.appId, { instant: true, focus: hadFocus });
+    select(keep ? selectedId : tiles[0].dataset.appId, { instant: true, focus: hadFocus, silent: true });
   }
 
   function clear() {
